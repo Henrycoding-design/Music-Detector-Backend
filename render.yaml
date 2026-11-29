@@ -32,3 +32,12 @@ services:
       - key: HEARTBEAT_SECRET
         sync: false
         placeholder: "Secret token for securing your UptimeRobot keep-alive endpoint"
+      - key: PROXY_URL
+        sync: false
+        placeholder: "Your Proxy URL. Ex: http://username:password@host:port"
+      - key: USE_PROXY
+        sync: false
+        placeholder: "Set this to true if you want to use proxy. Default is false."
+      - key: YOUTUBE_API_KEY
+        sync: false
+        placeholder: "Set this to your youtube API key configured on GG Cloud."
