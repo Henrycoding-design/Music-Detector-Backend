@@ -42,7 +42,11 @@ async function fetchItunesLink(
     url.searchParams.set("limit", "10");
 
     const res = await fetch(url.toString());
-    if (!res.ok) return null;
+
+    if (!res.ok) {
+      console.warn("[PlatformLinks] iTunes non-OK response", res.status);
+      return null;
+    }
 
     const data = (await res.json()) as { results?: ItunesTrack[] };
     const wantTitle = normalize(title);
