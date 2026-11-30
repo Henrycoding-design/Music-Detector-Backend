@@ -60,7 +60,13 @@ async function fetchItunesLink(
     const res = await fetch(url.toString(), params);
 
     if (!res.ok) {
-      console.warn("[PlatformLinks] iTunes non-OK response", res.status);
+      const body = await res.text().catch(() => "<unreadable body>");
+      console.warn("[PlatformLinks] iTunes non-OK response", {
+        status: res.status,
+        statusText: res.statusText,
+        proxy: useProxy,
+        body: body.slice(0, 500),
+      });
       return null;
     }
 
