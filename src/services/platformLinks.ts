@@ -41,7 +41,12 @@ async function fetchItunesLink(
     url.searchParams.set("country", country);
     url.searchParams.set("limit", "10");
 
-    const res = await fetch(url.toString());
+    const res = await fetch(url.toString(), {
+      headers: {
+        "User-Agent": "Mozilla/5.0 (compatible; MusicDetector/2.0)",
+        "Accept": "application/json"
+      }
+    });
 
     if (!res.ok) {
       console.warn("[PlatformLinks] iTunes non-OK response", res.status);
