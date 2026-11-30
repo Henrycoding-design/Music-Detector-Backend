@@ -1,3 +1,4 @@
+import { fetch, Dispatcher, ProxyAgent } from "undici";
 import type { MusicResult, PlatformLinks, RecognizeResult, ItunesTrack} from "../config.js";
 
 const NOISE =
@@ -41,12 +42,22 @@ async function fetchItunesLink(
     url.searchParams.set("country", country);
     url.searchParams.set("limit", "10");
 
-    const res = await fetch(url.toString(), {
-      headers: {
+    const params: { headers: Record<string, string>; dispatcher?: Dispatcher } = {
+      "headers": {
         "User-Agent": "Mozilla/5.0 (compatible; MusicDetector/2.0)",
         "Accept": "application/json"
       }
-    });
+    };
+
+    const proxyUrl = process.env.PROXY_URL?.trim();
+    const useProxy = Boolean(proxyUrl) && process.env.USE_PROXY?.trim().toLowerCase() === "true";
+
+    if (useProxy && proxyUrl) {
+      const proxyAgent = new ProxyAgent(proxyUrl);
+      params["dispatcher"] = proxyAgent;
+    }
+
+    const res = await fetch(url.toString(), params);
 
     if (!res.ok) {
       console.warn("[PlatformLinks] iTunes non-OK response", res.status);
