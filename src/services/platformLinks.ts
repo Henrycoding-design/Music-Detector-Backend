@@ -34,6 +34,7 @@ async function fetchItunesLink(
   artist: string,
   country: string = "us"
 ): Promise<string | null> {
+  let proxyAgent: ProxyAgent | null = null;
   try {
     const url = new URL("https://itunes.apple.com/search");
     url.searchParams.set("term", `${title}`);
@@ -53,7 +54,7 @@ async function fetchItunesLink(
     const useProxy = Boolean(proxyUrl) && process.env.USE_PROXY?.trim().toLowerCase() === "true";
 
     if (useProxy && proxyUrl) {
-      const proxyAgent = new ProxyAgent(proxyUrl);
+      proxyAgent = new ProxyAgent(proxyUrl);
       params["dispatcher"] = proxyAgent;
     }
 
@@ -128,6 +129,13 @@ async function fetchItunesLink(
   } catch (error) {
     console.error("[PlatformLinks] iTunes worker failed:", error);
     return null;
+  } finally {
+    if (proxyAgent) {
+      // prevents hanging if res.json() fails, since .close() will wait for the in-flight/incomplete body
+      await proxyAgent.destroy().catch((e) => {
+        console.warn("[PlatformLinks] proxy destroy failed:", e);
+      })
+    }
   }
 }
 
