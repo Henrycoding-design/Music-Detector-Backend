@@ -51,8 +51,8 @@ export async function recognize(filePath: string): Promise<MusicResult[]> {
 
     const hasCompleteMetadata = !!(
         acoustIdResult?.recording.title &&
-        acoustIdResult?.recording.artist &&
-        acoustIdResult?.album
+        acoustIdResult?.recording.artist
+        // acoustIdResult?.album
     );
 
     // Check if we have a high-confidence AcoustID result
